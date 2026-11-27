@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجلي الإلكتروني للمعلم الأول 2026–2027</title>
+<style>
+:root{--navy:#17324d;--teal:#168b87;--gold:#d7a94b;--bg:#f4f7fa;--ink:#243447;--muted:#6d7c8b;--line:#e1e8ee}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#17324d,#1d6370);color:white;padding:26px max(20px,calc((100% - 1180px)/2));}
+header .eyebrow{color:#d8e9ed;font-size:13px}h1{margin:8px 0;font-size:27px}header p{margin:0;color:#e1edf0}
+.shell{max-width:1180px;margin:24px auto;padding:0 18px;display:grid;grid-template-columns:250px 1fr;gap:20px}
+aside,.panel,.stat{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 18px #1b34440a}
+aside{padding:15px;height:max-content;position:sticky;top:16px}aside h3{margin:7px 10px 12px;font-size:15px;color:var(--muted)}
+nav button{width:100%;border:0;background:transparent;text-align:right;padding:12px;border-radius:10px;font:inherit;color:var(--ink);cursor:pointer;margin:2px 0}
+nav button.active,nav button:hover{background:#eaf4f4;color:#116d6a;font-weight:bold}
+main{min-width:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat{padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:24px;color:var(--teal);margin-top:6px}
+.panel{padding:22px}.panel h2{margin:0 0 6px;color:var(--navy)}.hint{color:var(--muted);font-size:13px;margin:0 0 20px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+button.primary,.toolbar button{border:0;border-radius:9px;padding:10px 15px;cursor:pointer;font:inherit}
+.primary{background:var(--teal);color:white}.secondary{background:#edf2f5;color:var(--ink)}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+label{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:bold}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd7df;border-radius:9px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}.wide{grid-column:1/-1}
+.records{margin-top:22px;overflow:auto}table{width:100%;border-collapse:collapse;min-width:550px}th,td{padding:11px;border-bottom:1px solid var(--line);text-align:right;font-size:13px}th{background:#f5f8fa;color:#526576}
+.empty{text-align:center;color:var(--muted);padding:25px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.notice{background:#fff8e8;border:1px solid #f0dfb4;color:#735a22;border-radius:10px;padding:12px;margin-top:16px;font-size:13px}
+@media(max-width:760px){.shell{grid-template-columns:1fr}aside{position:static}.stats{grid-template-columns:1fr 1fr}form{grid-template-columns:1fr}h1{font-size:22px}}
+@media print{aside,.toolbar,form button,.delete,footer{display:none!important}.shell{display:block;margin:0}.panel,.stat{box-shadow:none;break-inside:avoid}body{background:white}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">سجل إلكتروني تفاعلي</div>
+ <h1>سجلي الإلكتروني للمعلم الأول</h1>
+ <p>العام الدراسي 2026–2027</p>
+</header>
+<div class="shell">
+ <aside>
+  <h3>أقسام السجل</h3>
+  <nav id="nav"></nav>
+  <div class="notice">نسخة أولية قابلة للتخصيص. تحفظ البيانات محليًا في هذا المتصفح.</div>
+ </aside>
+ <main>
+  <div class="stats">
+   <div class="stat"><small>إجمالي السجلات</small><strong id="total">0</strong></div>
+   <div class="stat"><small>أقسام السجل</small><strong id="sections">8</strong></div>
+   <div class="stat"><small>العام الدراسي</small><strong style="font-size:18px">2026–2027</strong></div>
+  </div>
+  <section class="panel">
+   <h2 id="sectionTitle">البيانات الشخصية والمهنية</h2>
+   <p class="hint" id="sectionHint">أدخلي البيانات الأساسية واحفظيها ضمن سجلك الإلكتروني.</p>
+   <div class="toolbar">
+    <button class="secondary" onclick="window.print()">طباعة / حفظ PDF</button>
+    <button class="secondary" onclick="exportData()">تصدير نسخة احتياطية</button>
+    <button class="secondary" onclick="document.getElementById('importFile').click()">استيراد نسخة</button>
+    <input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)">
+   </div>
+   <form id="entryForm"></form>
+   <div class="records">
+    <h3>السجلات المضافة</h3>
+    <table><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table>
+   </div>
+  </section>
+ </main>
+</div>
+<footer>سجلي الإلكتروني للمعلم الأول — يمكنك تعديل الأقسام والحقول بما يتناسب مع احتياجاتك.</footer>
+<script>
+const definitions = [
+ {id:'profile',name:'البيانات الشخصية والمهنية',hint:'البيانات الأساسية للمعلم الأول والمؤهل والخبرة.',fields:[['الاسم','text'],['المدرسة','text'],['التخصص','text'],['المؤهل العلمي','text'],['سنوات الخبرة','number'],['العام الدراسي','text']]},
+ {id:'teachers',name:'بيانات المعلمين',hint:'متابعة بيانات معلمات المادة واحتياجاتهن المهنية.',fields:[['اسم المعلمة','text'],['الصفوف التي تدرسها','text'],['مجال التميز','text'],['أولوية التطوير','text'],['ملاحظات','textarea']]},
+ {id:'plan',name:'خطة المادة',hint:'توثيق أهداف خطة المادة وإجراءات التنفيذ والمتابعة.',fields:[['المجال','text'],['الهدف','text'],['إجراءات التنفيذ','textarea'],['مؤشر الإنجاز','text'],['موعد التنفيذ','date'],['حالة التنفيذ','select',['لم يبدأ','قيد التنفيذ','مكتمل']]]},
+ {id:'visits',name:'الزيارات الصفية',hint:'توثيق الزيارات الصفية والتغذية الراجعة والإجراءات التطويرية.',fields:[['اسم المعلمة','text'],['الصف / الشعبة','text'],['تاريخ الزيارة','date'],['محور الزيارة','text'],['نقاط القوة','textarea'],['جوانب التحسين','textarea'],['الإجراءات المقترحة','textarea']]},
+ {id:'pd',name:'برامج الإنماء المهني',hint:'توثيق الورش والمشاغل والبرامج التدريبية.',fields:[['عنوان البرنامج','text'],['مقدم البرنامج','text'],['الفئة المستهدفة','text'],['التاريخ','date'],['الهدف','textarea'],['الأثر / التوصيات','textarea']]},
+ {id:'meetings',name:'الاجتماعات وحلقات النقاش',hint:'توثيق الاجتماعات المهنية ومخرجاتها.',fields:[['نوع اللقاء','select',['اجتماع','حلقة نقاش','مجتمع تعلم','أخرى']],['عنوان اللقاء','text'],['التاريخ','date'],['الحضور','text'],['أبرز المحاور','textarea'],['التوصيات','textarea']]},
+ {id:'lessons',name:'الدروس التطبيقية والتشاركية',hint:'متابعة الدروس التطبيقية والتشاركية وتبادل الخبرات.',fields:[['عنوان الدرس','text'],['اسم المعلمة','text'],['المادة / الصف','text'],['التاريخ','date'],['الاستراتيجيات المستخدمة','textarea'],['أثر الدرس','textarea']]},
+ {id:'reports',name:'التقارير والمتابعة',hint:'توثيق التقارير الدورية ومتابعة التوصيات.',fields:[['عنوان التقرير','text'],['الفترة','text'],['تاريخ الإعداد','date'],['ملخص التقرير','textarea'],['التوصيات والإجراءات','textarea']]}
+];
+let current='profile';
+let store=JSON.parse(localStorage.getItem('firstTeacherRecords')||'{}');
+function save(){localStorage.setItem('firstTeacherRecords',JSON.stringify(store));updateStats()}
+function updateStats(){document.getElementById('total').textContent=Object.values(store).reduce((n,a)=>n+(a||[]).length,0)}
+function renderNav(){document.getElementById('nav').innerHTML=definitions.map(d=>`<button class="${d.id===current?'active':''}" onclick="openSection('${d.id}')">${d.name}</button>`).join('')}
+function openSection(id){current=id;const d=definitions.find(x=>x.id===id);document.getElementById('sectionTitle').textContent=d.name;document.getElementById('sectionHint').textContent=d.hint;renderNav();renderForm();renderTable()}
+function renderForm(){const d=definitions.find(x=>x.id===current);document.getElementById('entryForm').innerHTML=d.fields.map((f,i)=>{let label=f[0],type=f[1],wide=type==='textarea'?'wide':'';let control=type==='textarea'?`<textarea name="f${i}" placeholder="اكتبي التفاصيل هنا"></textarea>`:type==='select'?`<select name="f${i}">${f[2].map(v=>`<option>${v}</option>`).join('')}</select>`:`<input name="f${i}" type="${type}" ${type==='number'?'min="0"':''}>`;return `<label class="${wide}">${label}${control}</label>`}).join('')+`<div class="wide"><button class="primary" type="submit">حفظ السجل</button></div>`;document.getElementById('entryForm').onsubmit=addRecord}
+function addRecord(e){e.preventDefault();const d=definitions.find(x=>x.id===current),fd=new FormData(e.target);const record={};d.fields.forEach((f,i)=>record[f[0]]=fd.get('f'+i)||'');record.createdAt=new Date().toLocaleDateString('ar-OM');(store[current]??=[]).unshift(record);save();e.target.reset();renderTable()}
+function renderTable(){const d=definitions.find(x=>x.id===current);document.getElementById('tableHead').innerHTML='<tr>'+d.fields.map(f=>`<th>${f[0]}</th>`).join('')+'<th>إجراء</th></tr>';let rows=store[current]||[];document.getElementById('tableBody').innerHTML=rows.length?rows.map((r,i)=>'<tr>'+d.fields.map(f=>`<td>${escapeHtml(r[f[0]]||'—')}</td>`).join('')+`<td><button class="secondary delete" onclick="deleteRecord(${i})">حذف</button></td></tr>`).join(''):`<tr><td class="empty" colspan="${d.fields.length+1}">لا توجد سجلات مضافة في هذا القسم حتى الآن.</td></tr>`}
+function deleteRecord(i){if(confirm('هل تريدين حذف هذا السجل؟')){store[current].splice(i,1);save();renderTable()}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportData(){const blob=new Blob([JSON.stringify(store,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='نسخة-احتياطية-سجل-المعلم-الأول.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{store=JSON.parse(reader.result);save();renderTable();alert('تم استيراد البيانات.')}catch{alert('تعذر قراءة الملف. تأكدي أنه نسخة احتياطية صحيحة.')}};reader.readAsText(file)}
+renderNav();openSection('profile');updateStats();
+</script>
+</body>
+</html>
